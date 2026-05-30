@@ -21,6 +21,7 @@ function Content() {
   const [loading, setLoading] = useState(true);
   const [showNav, setShowNav] = useState(true);
   const [activeSection, setActiveSection] = useState('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
@@ -38,6 +39,7 @@ function Content() {
         setShowNav(true);
       } else if (currentScrollY > lastScrollY.current) {
         setShowNav(false);
+        setMobileMenuOpen(false);
       } else {
         setShowNav(true);
       }
@@ -251,10 +253,9 @@ function Content() {
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           style={{
             borderColor: `${product.color}25`,
-            boxShadow: `0 24px 48px -12px rgba(0,0,0,0.7), 0 0 30px ${product.color}15`,
-            backdropFilter: 'blur(20px)',
+            boxShadow: `0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 20px ${product.color}20`,
           }}
-          className="fixed top-6 left-4 right-4 md:left-1/2 md:-translate-x-1/2 z-[999] md:w-auto max-w-4xl mx-auto flex items-center justify-between gap-8 lg:gap-12 px-6 py-2.5 rounded-full bg-[#050607]/60 border shadow-2xl transition-all duration-700"
+          className="fixed top-6 left-6 right-6 md:left-1/2 md:-translate-x-1/2 z-[999] md:w-auto max-w-5xl mx-auto flex items-center justify-between gap-8 lg:gap-12 px-8 py-3 rounded-full backdrop-blur-xl bg-white/10 border transition-all duration-500 shadow-2xl"
         >
           {/* Logo Brand with dynamic active glow badge */}
           <div className="flex items-center gap-2 px-1 py-0.5 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
@@ -309,6 +310,27 @@ function Content() {
             })}
           </div>
 
+          {/* Mobile Menu Hamburger */}
+          <div className="md:hidden flex items-center">
+            <button 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
+              className="relative w-8 h-8 flex flex-col justify-center items-center gap-1 focus:outline-none cursor-pointer"
+            >
+              <motion.span 
+                animate={mobileMenuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
+                className="w-5 h-0.5 bg-white rounded-full transition-transform duration-300"
+              />
+              <motion.span 
+                animate={mobileMenuOpen ? { opacity: 0 } : { opacity: 1 }}
+                className="w-5 h-0.5 bg-white rounded-full my-0.5 transition-opacity duration-300"
+              />
+              <motion.span 
+                animate={mobileMenuOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
+                className="w-5 h-0.5 bg-white rounded-full transition-transform duration-300"
+              />
+            </button>
+          </div>
+
           {/* Quick Action Button */}
           <button
             onClick={() => document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' })}
@@ -316,11 +338,60 @@ function Content() {
               backgroundColor: product.color,
               boxShadow: `0 4px 14px ${product.color}44`
             }}
-            className="text-white px-5 py-2 rounded-full font-bold hover:scale-[1.05] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer text-xs tracking-widest uppercase font-semibold border border-white/10"
+            className="hidden md:block text-white px-5 py-2 rounded-full font-bold hover:scale-[1.05] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer text-xs tracking-widest uppercase font-semibold border border-white/10"
           >
             Buy Now
           </button>
         </motion.nav>
+
+        {/* Mobile Dropdown Panel */}
+        <AnimatePresence>
+          {mobileMenuOpen && !loading && showNav && (
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+              style={{
+                borderColor: `${product.color}25`,
+                boxShadow: `0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 20px ${product.color}20`,
+              }}
+              className="fixed top-[88px] left-6 right-6 z-[998] p-6 rounded-3xl backdrop-blur-xl bg-white/10 border flex flex-col gap-4 shadow-2xl text-center"
+            >
+              {[
+                { id: 'home', label: 'Home' },
+                { id: 'specs', label: 'Details' },
+                { id: 'story', label: 'Story' },
+                { id: 'collection', label: 'Collection' },
+                { id: 'faq', label: 'FAQ' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="py-2.5 text-sm font-semibold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer select-none border-b border-white/5 last:border-b-0"
+                >
+                  {item.label}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                style={{ 
+                  backgroundColor: product.color,
+                  boxShadow: `0 4px 14px ${product.color}44`
+                }}
+                className="w-full text-white py-3 rounded-full font-bold hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer text-xs tracking-widest uppercase font-semibold border border-white/10 mt-2"
+              >
+                Buy Now
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="fixed top-0 left-0 z-20 pointer-events-none w-full h-screen">
           <div className="absolute bottle-renderer">
