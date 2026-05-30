@@ -1,0 +1,6 @@
+{
+  "name": "Bottle Component Assembler",
+  "description": "An interactive tool to view and assemble bottle bodies and caps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
